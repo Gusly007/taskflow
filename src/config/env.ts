@@ -13,7 +13,10 @@ export const DB_NAME = process.env.DB_NAME || 'task_manager';
 export const DB_USER = process.env.DB_USER || 'postgres';
 export const DB_PASSWORD = required('DB_PASSWORD');
 export const JWT_SECRET = required('JWT_SECRET');
-export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1d';
+// Lifetime of an access token. Short on purpose: the client renews it with its refresh token.
+export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';
+// Lifetime of a refresh token (one session), in days.
+export const REFRESH_TOKEN_EXPIRES_DAYS = Number(process.env.REFRESH_TOKEN_EXPIRES_DAYS) || 7;
 export const NODE_ENV = process.env.NODE_ENV || 'development';
 // Max login/register attempts per IP and per window (failed logins only for /login).
 export const AUTH_RATE_LIMIT_MAX = Number(process.env.AUTH_RATE_LIMIT_MAX) || 10;

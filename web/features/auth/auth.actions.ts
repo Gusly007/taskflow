@@ -5,6 +5,7 @@
 import { redirect } from 'next/navigation';
 import * as z from 'zod';
 import { ApiError } from '@/lib/api-client';
+import { getSession } from '@/lib/dal';
 import { safePath } from '@/lib/paths';
 import { createSession, deleteSession } from '@/lib/session-cookie';
 import type { FormState } from '@/lib/form-state';
@@ -50,6 +51,10 @@ export async function register(
 }
 
 export async function logout(): Promise<void> {
+  const session = await getSession();
+  // End the session on the API too, so its refresh token stops working. If the API can't be
+  // reached, log out here anyway: the session then simply expires on its own.
+  if (session) await authService.logout(session.refreshToken).catch(() => undefined);
   await deleteSession();
   redirect('/login');
 }

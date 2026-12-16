@@ -1,18 +1,14 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, encodeSession, tokenExpiry, type Session } from './session';
+import type { AuthResult } from '@/features/auth/auth.types';
+import { SESSION_COOKIE, encodeSession, sessionCookieOptions } from './session';
 
 // Only callable from Server Actions and Route Handlers: Server Components can't set cookies.
-export async function createSession(session: Session): Promise<void> {
-  const expiresAt = tokenExpiry(session.token);
+// The session ends with the refresh token; proxy.ts renews the access token until then.
+export async function createSession(result: AuthResult): Promise<void> {
+  const expiresAt = new Date(result.refreshTokenExpiresAt);
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, await encodeSession(session, expiresAt), {
-    httpOnly: true, // invisible to browser JavaScript, so an XSS can't steal the token
-    secure: process.env.NODE_ENV === 'production', // https only (localhost is http)
-    sameSite: 'lax', // not sent on cross-site POSTs (CSRF)
-    expires: expiresAt,
-    path: '/',
-  });
+  cookieStore.set(SESSION_COOKIE, await encodeSession(result, expiresAt), sessionCookieOptions(expiresAt));
 }
 
 export async function deleteSession(): Promise<void> {

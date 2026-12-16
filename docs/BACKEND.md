@@ -1,7 +1,7 @@
 # Backend TaskFlow — Récap
 
 > Doc vivante : à mettre à jour à chaque nouvelle route, couche, modèle ou correction.
-> Dernière mise à jour : **2026-11-26**
+> Dernière mise à jour : **2026-12-16**
 
 ---
 
@@ -55,6 +55,7 @@ npm run migrate:undo:all  # tout annuler (vide la base !)
 - Les migrations sont enregistrées sous le nom `xxx.js` dans `SequelizeMeta`, même quand `tsx` exécute le `.ts` en dev. C'est ce que contiennent les bases créées avant TypeScript, et ce que `dist/` exécute.
 - Dans l'image Docker (pas de `tsx`) : `node dist/db/migrator.js status` (ou `up`, `down`, `down:all`).
 - `20261110-01-initial-schema` : schéma de base. Sur une base créée avant les migrations (ton volume Docker), elle ne fait rien et se marque comme appliquée.
+- Dans `tests/integration/migrations.test.ts`, les retours arrière visent une migration **par son nom** (`migrator.down({ to: 'xxx.js' })`, inclusif), pas un nombre d'étapes : ajouter une migration ne décale pas les tests existants. Ajouter un test pour chaque nouvelle migration.
 
 ---
 
@@ -91,6 +92,8 @@ tasks               id, title (VARCHAR 255), description, status (backlog | todo
 task_collaborators  id, taskId → tasks, userId → users, role (viewer | editor), UNIQUE (taskId, userId)
 projects            id, name, description, ownerId → users (cascade)
 project_members     id, projectId → projects, userId → users, role (viewer | editor), UNIQUE (projectId, userId)
+refresh_tokens      id, userId → users (cascade, indexée), tokenHash (unique), expiresAt, revokedAt (nullable),
+                    replacedById → refresh_tokens (nullable, ON DELETE SET NULL)
 ```
 
 - Un `User` possède plusieurs `Task` (suppression en cascade).
@@ -98,6 +101,18 @@ project_members     id, projectId → projects, userId → users, role (viewer |
 - Un `Project` a un propriétaire (`ownerId`, jamais dans `project_members`) et des membres `ProjectMember` (viewer / editor). Supprimer un projet **garde ses tâches** : elles redeviennent des tâches perso (`projectId` → null).
 - `projectId` n'est pas dans `WRITABLE_FIELDS` : il est traité à part dans `taskService` (rôle editor requis dans le projet cible, et seul le propriétaire de la tâche peut la déplacer).
 - `TaskCollaborator` relie `Task` ↔ `User` avec un rôle. Les FK et le `UNIQUE` sont ajoutés automatiquement par `belongsToMany` dans `models/index.ts` (cascade à la suppression d'une tâche ou d'un user).
+- `RefreshToken` : **une ligne par session** (une connexion sur un appareil), donc plusieurs sessions par user, révocables une par une. On stocke seulement l'**empreinte SHA-256** du token (`tokenHash`), jamais le token que détient le client. `revokedAt` est rempli à la déconnexion ou à la rotation ; `replacedById` pointe vers le token qui l'a remplacé (un token révoqué présenté à nouveau = token volé → révoquer la chaîne). `register` et `login` ouvrent une session (`authService.startSession`) : token brut renvoyé au client (`generateRefreshToken`, 64 octets aléatoires), empreinte enregistrée (`hashRefreshToken`), expiration `REFRESH_TOKEN_EXPIRES_DAYS` (7 jours par défaut).
+- **Deux tokens** : le JWT d'accès dure `JWT_EXPIRES_IN` (**15 min** par défaut) et n'est vérifié que par sa signature ; le refresh token dure 7 jours et n'est accepté que par `/auth/refresh`, après vérification en base.
+- **Rotation** (`authService.refresh`) : chaque refresh token ne sert qu'une fois. La session utilisée est révoquée et `replacedById` pointe vers la nouvelle. **Expiration glissante** : la nouvelle session repart pour 7 jours.
+- **Ticket suivant dérivé** : le refresh token suivant est calculé à partir de celui présenté (`deriveNextRefreshToken`, HMAC avec `JWT_SECRET`), pas tiré au hasard. L'API peut donc redonner exactement la même réponse si le même token revient, alors qu'elle ne stocke que des empreintes.
+- **Token déjà échangé présenté à nouveau** (`refreshAgain`) :
+  - dans les **30 s** (`REFRESH_REUSE_GRACE_MS`) et remplaçant pas encore utilisé → **même réponse** (requêtes concurrentes, nouvel essai) : pas de deuxième session ;
+  - plus tard, remplaçant toujours pas utilisé → probablement une réponse jamais reçue : **cette session seulement** est fermée (401, l'appareil se reconnecte) ;
+  - remplaçant déjà échangé lui-même → token copié : **toutes** les sessions du user sont révoquées (`revokeAllForUser`) et 401 ;
+  - remplaçant déconnecté ou expiré, ou token révoqué par `logout` / révocation globale (pas de `replacedById`) → 401 simple, les autres sessions restent.
+- **Rotation atomique** : la nouvelle session est créée (ou retrouvée si une requête concurrente l'a déjà créée : `createOrFind`), puis l'ancien token est révoqué par un seul `UPDATE … WHERE revokedAt IS NULL`. Si ce `UPDATE` échoue parce qu'une déconnexion est passée entre-temps, la nouvelle session est révoquée et l'API répond 401.
+- Pas de rate limit sur `/refresh` et `/logout` : un refresh token ne se devine pas, et le front appelle ces routes depuis son serveur, donc avec la même IP pour tous les users.
+- Les lignes révoquées ou expirées restent en base (une par rafraîchissement, soit environ une toutes les 15 min par session active). Un nettoyage périodique sera à prévoir (voir §8).
 
 ---
 
@@ -109,8 +124,10 @@ project_members     id, projectId → projects, userId → users, role (viewer |
 |---|---|---|
 | GET | `/health` | Renvoie `{ status: 'ok' }` |
 | GET | `/api-docs` | Swagger UI |
-| POST | `/api/auth/register` | Inscription → `data: { user, token }` (format `ApiResponse`) · 409 si email déjà pris |
-| POST | `/api/auth/login` | Connexion → `data: { user, token }` (format `ApiResponse`) · 401 si identifiants invalides |
+| POST | `/api/auth/register` | Inscription → `data: { user, token, refreshToken, refreshTokenExpiresAt }` (format `ApiResponse`) · ouvre une session (ligne `refresh_tokens`) · 409 si email déjà pris |
+| POST | `/api/auth/login` | Connexion → même `data` · ouvre une nouvelle session à chaque connexion · 401 si identifiants invalides |
+| POST | `/api/auth/refresh` | `{ refreshToken }` → même `data` : nouveau JWT + nouveau refresh token (rotation, l'ancien est révoqué) · 401 `Invalid refresh token` si inconnu, expiré ou révoqué · 400 si absent |
+| POST | `/api/auth/logout` | `{ refreshToken }` → révoque la session · **204** sans corps, même si le token est inconnu ou déjà révoqué · 400 si absent |
 
 ### Tâches — JWT requis (`Authorization: Bearer <token>`)
 
@@ -218,10 +235,10 @@ Pour renvoyer une erreur depuis un service : `throw new ApiError(403, 'message')
 tests/
 ├── setup.ts, helpers.ts, fakes.ts (faux modèles typés pour les tests unitaires)
 ├── unit/          taskPolicy (26), taskService (25), collaboratorService (17), errorMiddleware (5)
-└── integration/   auth (9), task (37), taskList (22), collaborator (30), project (38), migrations (4), rateLimit (3)
+└── integration/   auth (11), refreshToken (16), task (37), taskList (22), collaborator (30), project (38), migrations (7), rateLimit (3)
 ```
 
-**232 tests.** Les tests construisent la base SQLite avec les **vraies migrations** (pas `sync`).
+**252 tests.** Les tests construisent la base SQLite avec les **vraies migrations** (pas `sync`).
 
 La CI (`.github/workflows/ci.yml`) tourne à chaque push et PR, avec 3 jobs :
 - **Run tests** : `npm ci` + `npm test` (ts-jest vérifie les types : une erreur de type fait échouer les tests).
@@ -240,6 +257,7 @@ Le Dockerfile a 3 étapes : `build` (compile le TypeScript), `deps` (dépendance
 - [x] `register` / `login` passent maintenant par `ApiResponse` (corrigé le 2026-11-10).
 - [x] `ApiResponse.error()` accepte `details` : stack renvoyée en dev uniquement, message générique pour les 500 hors dev (corrigé le 2026-11-10).
 - [x] `DELETE /api/tasks/:id` répond 204 sans corps (corrigé le 2026-11-10).
+- [ ] Nettoyer périodiquement `refresh_tokens` : supprimer les lignes expirées depuis un moment (chaque rafraîchissement en ajoute une).
 
 ---
 
@@ -261,6 +279,10 @@ Le Dockerfile a 3 étapes : `build` (compile le TypeScript), `deps` (dépendance
 | 2026-11-26 | **Statuts façon Jira** : `backlog` et `in-review` ajoutés (workflow backlog → todo → in-progress → in-review → done) · migration `ALTER TYPE … ADD VALUE … BEFORE`, `down` qui reclasse les tâches et recrée l'ENUM, testée sur PostgreSQL 16 · tri par statut dans l'ordre du workflow (même `CASE` que la priorité, identique sur SQLite et PostgreSQL) · 216 → 225 tests · CI : le job migrations lance `dist/` (il échouait depuis le passage à TypeScript : `tsx` absent avec `NODE_ENV=production`) |
 | 2026-11-26 | **Faille corrigée** : un titre de plus de 255 caractères faisait une 500 (`VARCHAR(255)` dépassé dans PostgreSQL, invisible sous SQLite) → 400 « Title must be at most 255 characters » à la création et à la modification (`TASK_TITLE_MAX_LENGTH` dans le modèle) · 225 → 227 tests |
 | 2026-11-26 | Les tâches renvoyées portent `role` (mon rôle : owner / editor / viewer) et `isOverdue` · rôles d'une page calculés en lot (`getTaskRoles`, `collaboratorRepository.getRolesForTasks`, `projectPolicy.getProjectRoles`) · 227 → 232 tests |
+| 2026-12-16 | **Refresh tokens (schéma)** : table `refresh_tokens` (une ligne par session, empreinte SHA-256, `expiresAt`, `revokedAt`, `replacedById` pour la rotation) + modèle `RefreshToken` · migration testée sur PostgreSQL 16 · tests de migration ciblés par nom de migration au lieu d'un nombre d'étapes · 232 → 234 tests |
+| 2026-12-16 | **Refresh tokens (émission)** : `register` et `login` renvoient `refreshToken` en plus de `token` et enregistrent son empreinte SHA-256 (`refreshTokenRepository`, une session par connexion) · `REFRESH_TOKEN_EXPIRES_DAYS` (7 j par défaut) · 234 → 236 tests |
+| 2026-12-16 | **Refresh tokens (rotation)** : `POST /auth/refresh` (rotation, expiration glissante, vol détecté → toutes les sessions révoquées) · `POST /auth/logout` (204) · JWT d'accès à **15 min** par défaut · front : `proxy.ts` rafraîchit le token avant chaque page / Server Action, cookie de session de 7 jours, déconnexion qui révoque la session · 236 → 248 tests |
+| 2026-12-16 | **Revue de code des refresh tokens** : token suivant dérivé de l'ancien (`deriveNextRefreshToken`) → même réponse pour un token présenté deux fois en 30 s (requêtes concurrentes, nouvel essai) au lieu d'une session en plus · après 30 s, remplaçant inutilisé → seule cette session est fermée (plus de fausse alerte de vol si une réponse se perd) · rotation atomique : un rafraîchissement simultané à une déconnexion ne recrée plus de session · `/session-expired` ne révoque plus la session (GET déclenchable par un autre site) · proxy : 503 au lieu d'une déconnexion si l'API est indisponible et le token expiré · 248 → 252 tests |
 
 ---
 

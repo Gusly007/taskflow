@@ -3,6 +3,7 @@ import Task from './Task';
 import TaskCollaborator from './TaskCollaborator';
 import Project from './Project';
 import ProjectMember from './ProjectMember';
+import RefreshToken from './RefreshToken';
 
 User.hasMany(Task, { foreignKey: 'userId', onDelete: 'CASCADE' });
 Task.belongsTo(User, { foreignKey: 'userId' });
@@ -16,4 +17,7 @@ Task.belongsTo(Project, { foreignKey: 'projectId' });
 Project.belongsToMany(User, { through: ProjectMember, foreignKey: 'projectId', otherKey: 'userId', as: 'members' });
 User.belongsToMany(Project, { through: ProjectMember, foreignKey: 'userId', otherKey: 'projectId', as: 'memberProjects' });
 
-export { User, Task, TaskCollaborator, Project, ProjectMember };
+User.hasMany(RefreshToken, { foreignKey: 'userId', onDelete: 'CASCADE' });
+RefreshToken.belongsTo(User, { foreignKey: 'userId' });
+
+export { User, Task, TaskCollaborator, Project, ProjectMember, RefreshToken };
