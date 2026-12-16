@@ -10,3 +10,8 @@ export const validateLogin = [
   body('email').isEmail().withMessage('A valid email is required'),
   body('password').notEmpty().withMessage('Password is required'),
 ];
+
+// POST /auth/refresh and /auth/logout.
+export const validateRefreshToken = [
+  body('refreshToken').isString().withMessage('refreshToken is required').bail().notEmpty().withMessage('refreshToken is required'),
+];

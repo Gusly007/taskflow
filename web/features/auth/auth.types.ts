@@ -4,8 +4,10 @@ export interface User {
   email: string;
 }
 
-// What POST /auth/login and /auth/register return.
+// What POST /auth/login, /auth/register and /auth/refresh return.
 export interface AuthResult {
   user: User;
-  token: string;
+  token: string; // access token (short-lived JWT)
+  refreshToken: string;
+  refreshTokenExpiresAt: string; // ISO date: when the session ends
 }

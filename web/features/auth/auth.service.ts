@@ -13,3 +13,9 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   const { data } = await apiFetch<AuthResult>('/auth/register', { method: 'POST', body: input, auth: false });
   return data;
 }
+
+// Revokes the session's refresh token on the API. (The refresh itself is in lib/session-refresh.ts:
+// proxy.ts calls it, and proxy.ts can't import this server-only file.)
+export async function logout(refreshToken: string): Promise<void> {
+  await apiFetch<void>('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false });
+}

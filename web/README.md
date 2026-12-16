@@ -7,6 +7,14 @@ never talks to the API and never sees the JWT.
 browser ──cookie (httpOnly)──▶ Next.js server ──Authorization: Bearer──▶ TaskFlow API
 ```
 
+The session cookie (signed with `SESSION_SECRET`) holds the API's access token (15 min), its
+refresh token and the user, and lives as long as the refresh token (7 days, extended on each
+refresh). A minute before the access token expires, `proxy.ts` trades the refresh token for new
+tokens (`POST /auth/refresh`) and rewrites the cookie, before the page or Server Action runs.
+If the API refuses the refresh token (revoked, expired), the cookie is dropped and the user goes
+to `/login`. If the API can't be reached and the access token has already expired, the request
+gets a 503 ("try again") and the session is kept. Logging out revokes the refresh token on the API.
+
 ## Run it
 
 ```bash
@@ -40,13 +48,15 @@ features/                 everything about one domain lives together
 components/
   ui/                     generic building blocks (Button, Input...), no business knowledge
   layout/                 sidebar, header, logo
-lib/                      plumbing: api-client, session cookie, DAL (verifySession), cn, form-state
-proxy.ts                  optimistic redirect when there is no session cookie
+lib/                      plumbing: api-client, session cookie, session-refresh, DAL (verifySession), cn, form-state
+proxy.ts                  refreshes the access token before it expires (rewrites the cookie), optimistic redirects
 ```
 
 ### Rules
 
 1. **Only `*.service.ts` files call the API** (`apiFetch`). An ESLint rule fails the lint otherwise.
+   One exception: `lib/session-refresh.ts` (`POST /auth/refresh`), because `proxy.ts` calls it and
+   can't import `server-only` modules.
 2. **A service knows nothing about React or Next**: typed data in, typed data out. No `FormData`,
    `redirect` or `revalidatePath`. Services are `server-only`: importing one from a client
    component fails the build, so the token can never reach the browser.

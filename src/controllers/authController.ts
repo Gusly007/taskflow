@@ -20,3 +20,25 @@ export const login: RequestHandler<object, unknown, authService.LoginInput> = as
     next(error);
   }
 };
+
+interface RefreshTokenBody {
+  refreshToken: string;
+}
+
+export const refresh: RequestHandler<object, unknown, RefreshTokenBody> = async (req, res, next) => {
+  try {
+    const result = await authService.refresh(req.body.refreshToken);
+    res.status(200).json(ApiResponse.success('Token refreshed', result));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logout: RequestHandler<object, unknown, RefreshTokenBody> = async (req, res, next) => {
+  try {
+    await authService.logout(req.body.refreshToken);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
