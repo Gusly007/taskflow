@@ -28,6 +28,10 @@ export const sessionCookieOptions = (expiresAt: Date) => ({
   path: '/',
 });
 
+// proxy.ts refreshes the access token in its last minute, so it can't expire between there and the
+// API call, unless the page takes longer than that: app/session-expired then refreshes it.
+export const REFRESH_MARGIN_MS = 60 * 1000;
+
 // True when the access token is expired or ends within marginMs: time to refresh it.
 // Reads the token's own "exp" (no need to verify it, the API does that on every request).
 export const accessTokenExpiresSoon = (token: string, marginMs: number): boolean => {

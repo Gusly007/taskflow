@@ -7,6 +7,17 @@ tasks with viewer or editor roles. Each user only sees what they own or what was
 Built as the foundation for a future multi-tenant SaaS platform where organizations and teams will
 manage projects with full data isolation.
 
+## Highlights
+
+- **JWT authentication with rotating refresh tokens**: 15-minute access tokens, refresh tokens that
+  work only once and are stored as SHA-256 hashes, and reuse detection (a replayed refresh token
+  ends the session). Covered by 16 dedicated integration tests. [How it works ↓](#authentication)
+- **Tokens never reach the browser**: the Next.js app is a backend for frontend. The tokens live in
+  an httpOnly cookie and are renewed on the server, before they expire.
+- **Access control in one place**: every task and project operation goes through a policy, and a
+  resource the caller can't see answers 404, not 403.
+- **252 API tests and a CI** that also runs every migration up, down and up again on a real PostgreSQL.
+
 ---
 
 ## Features
@@ -199,22 +210,51 @@ SESSION_SECRET=                 # signs the session cookie: openssl rand -base64
 
 ## Authentication
 
-1. `POST /api/auth/login` (or `register`) returns an **access token** (JWT, 15 min) and a
-   **refresh token** (7 days).
-2. The access token goes in `Authorization: Bearer <token>` on every request. It is checked by
-   its signature only.
-3. Before it expires, the client trades the refresh token at `POST /api/auth/refresh` for a new
-   pair. Each refresh token works once (rotation), and each refresh extends the session by 7 days.
-4. `POST /api/auth/logout` revokes the refresh token.
+Short-lived **JWT access tokens** and **rotating refresh tokens**, with reuse detection.
 
-Only a SHA-256 hash of each refresh token is stored. The next refresh token is derived from the
-current one with a server secret, so the same token presented twice within 30 seconds (concurrent
-requests, a retry) gets the same answer instead of a second session. Presented later, while its
-replacement is still unused, that session is ended. Presented after its replacement was itself
-traded, it was copied: every session of that user is revoked.
+| | Access token | Refresh token |
+|---|---|---|
+| Format | JWT (HS256) holding the user id | 64 random bytes, not a JWT |
+| Lifetime | 15 min | 7 days, extended on each refresh |
+| Checked by | its signature only, no database read | a lookup of its SHA-256 hash in `refresh_tokens` |
+| Sent | `Authorization: Bearer` on every request | only to `/api/auth/refresh` and `/api/auth/logout` |
+| Revocable | no, it expires within 15 min | yes: logout, rotation, reuse detection |
 
-The web app does all of this on its server: the tokens live in an httpOnly cookie, and `proxy.ts`
-refreshes them before each page or form submission.
+```mermaid
+sequenceDiagram
+    participant C as Client (Next.js server)
+    participant A as API
+    participant D as refresh_tokens table
+    C->>A: POST /api/auth/login
+    A->>D: store the SHA-256 hash of refresh token R1
+    A-->>C: access token (JWT, 15 min) + R1
+    C->>A: GET /api/tasks with Authorization Bearer JWT
+    A-->>C: 200 (JWT checked by its signature only)
+    Note over C: the JWT expires in less than a minute
+    C->>A: POST /api/auth/refresh with R1
+    A->>D: revoke R1, store R2 (rotation)
+    A-->>C: new JWT + R2
+    Note over A,D: R1 replayed later: detected as a copy, the session is revoked
+```
+
+**What it protects against**
+
+| Situation | What happens |
+|---|---|
+| Access token stolen | Usable for 15 minutes at most. In the web app it never reaches the browser |
+| Refresh token stolen and replayed | Each token works once: the replay ends the session, or every session of the user if that session had already moved on |
+| Database leaked | Only SHA-256 hashes of the refresh tokens are stored, not the tokens |
+| Two tabs refreshing at the same time | Both get the same new pair (30 s grace), no duplicate session and no false alarm |
+| Logout | The refresh token is revoked on the server, not just forgotten by the client |
+
+How the 30 s grace works: the next refresh token is derived from the current one with a server
+secret, so the API can give the same answer again although it only stores hashes. Covered by 16
+integration tests in [tests/integration/refreshToken.test.ts](tests/integration/refreshToken.test.ts):
+rotation, concurrent refreshes, reuse detection, logout racing with a refresh...
+
+The web app does all of this on its server: the tokens live in an httpOnly cookie, `proxy.ts`
+refreshes them in the last minute before they expire, and if a slow page still outlives the access
+token, `/session-expired` refreshes it and brings the user back to the same page.
 
 ---
 

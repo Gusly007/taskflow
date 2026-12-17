@@ -2,8 +2,10 @@
 // into ApiError. Only *.service.ts files call apiFetch (an ESLint rule enforces it); pages and
 // Server Actions go through a service. The browser never calls the API directly.
 import 'server-only';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifySession } from './dal';
+import { CURRENT_PATH_HEADER, withSearchParam } from './paths';
 
 // The envelope every API response uses (see the backend's utils/apiResponse.ts).
 export interface PageMeta {
@@ -73,6 +75,12 @@ const buildUrl = (path: string, query?: Record<string, QueryValue>): string => {
   return url.toString();
 };
 
+// /session-expired?next=<this page>: proxy.ts gives the page's path in a request header.
+const sessionExpiredUrl = async (): Promise<string> => {
+  const path = (await headers()).get(CURRENT_PATH_HEADER);
+  return path ? withSearchParam('/session-expired', 'next', path) : '/session-expired';
+};
+
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<ApiResult<T>> {
   const { method = 'GET', body, query, auth = true } = options;
 
@@ -96,9 +104,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   const json = (await res.json().catch(() => null)) as ApiSuccessBody<T> | ApiErrorBody | null;
 
   if (!res.ok || !json || json.status !== 'success') {
-    // The API refused our token (expired, or JWT_SECRET changed): drop the session.
-    // Server Components can't delete cookies, so a Route Handler does it.
-    if (res.status === 401 && auth) redirect('/session-expired');
+    // The API refused our token: most often it expired during a slow page. /session-expired
+    // refreshes it and brings the user back to this page, or ends the session (JWT_SECRET changed,
+    // refresh token refused). Server Components can't write cookies, so a Route Handler does it.
+    if (res.status === 401 && auth) redirect(await sessionExpiredUrl());
     throw new ApiError(res.status, json?.message ?? `API error ${res.status}`);
   }
 
