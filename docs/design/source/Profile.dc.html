@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#18181b}a:hover{color:#000000}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid #e4e4e7}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #ffffff; color: #18181b; font-family: 'Geist', system-ui, sans-serif">
+  <div style="flex: 1 1 240px; background: #fafafa; border-right: 1px solid #e4e4e7">
+    <dc-import name="Sidebar" active="profile" hint-size="100%,920px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 880px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Account settings</h1>
+      <a href="Login.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 6px; font-size: 14px; font-weight: 500; text-decoration: none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>
+        Log out
+      </a>
+    </header>
+
+    <div style="width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 24px">
+      <section style="padding: 24px; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 20px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Profile</h2>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 32px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; background: #fde7c0; color: #7c4a03">D</span>
+          <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #18181b; cursor: pointer">Upload a photo</button>
+          <span style="font-size: 12px; color: #52525b">PNG or JPG, up to 2 MB</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">
+            Name
+            <input type="text" value="Demo" style="height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d4d4d8; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 400; color: #18181b">
+          </label>
+          <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">
+            <span style="display: flex; align-items: center; gap: 8px">Email
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #15803d">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+                Verified
+              </span>
+            </span>
+            <input type="email" value="demo@taskflow.local" style="height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d4d4d8; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 400; color: #18181b">
+          </label>
+        </div>
+        <div><button type="button" style="height: 38px; padding: 0 16px; border: 0; border-radius: 6px; background: #f5a524; color: #111111; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Save changes</button></div>
+      </section>
+
+      <section style="padding: 24px; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Sign-in methods</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #f0f0f2">
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: #f4f4f5; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+          </span>
+          <span style="flex: 1 1 200px; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Email and password</span><span style="font-size: 13px; color: #52525b">Last changed Dec 16</span></span>
+          <a href="ForgotPassword.dc.html" style="display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none">Change password</a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: #18181b; color: #ffffff; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path></svg>
+          </span>
+          <span style="flex: 1 1 200px; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">GitHub</span><span style="font-size: 13px; color: #52525b">Not connected</span></span>
+          <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #18181b; cursor: pointer">Connect GitHub</button>
+        </div>
+      </section>
+
+      <section style="padding: 24px; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Active sessions</h2>
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #52525b">Each sign-in has its own refresh token. Revoking a session signs that device out within 15 minutes, when its access token expires.</p>
+          </div>
+          <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #b91c1c; cursor: pointer">Sign out all other sessions</button>
+        </div>
+        <table class="t" style="width: 100%; border: 1px solid #e4e4e7; border-radius: 10px; font-size: 14px">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 50%; padding: 10px 16px; background: #fafafa; text-align: left; font-size: 12px; font-weight: 500; color: #52525b">Device</th>
+              <th scope="col" style="width: 28%; padding: 10px 16px; background: #fafafa; text-align: left; font-size: 12px; font-weight: 500; color: #52525b">Last active</th>
+              <th scope="col" style="width: 22%; padding: 10px 16px; background: #fafafa; text-align: right; font-size: 12px; font-weight: 500; color: #52525b"><span class="sr">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 400">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
+                  <div style="display: flex; flex-direction: column"><span style="display: flex; align-items: center; gap: 8px; font-weight: 500">Chrome on Windows <span style="font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #dcfce7; color: #166534">This device</span></span><span style="font-size: 12px; color: #52525b">Signed in Dec 16</span></div>
+                </div>
+              </th>
+              <td style="padding: 12px 16px; color: #15803d; font-weight: 500">Active now</td>
+              <td style="padding: 12px 16px; text-align: right; color: #52525b">—</td>
+            </tr>
+            <tr>
+              <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 400">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+                  <div style="display: flex; flex-direction: column"><span style="font-weight: 500">Safari on iPhone</span><span style="font-size: 12px; color: #52525b">Signed in Dec 15</span></div>
+                </div>
+              </th>
+              <td style="padding: 12px 16px; color: #52525b">2 hours ago</td>
+              <td style="padding: 12px 16px; text-align: right"><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; color: #18181b; cursor: pointer">Revoke</button></td>
+            </tr>
+            <tr>
+              <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 400">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9H4z"></path><path d="M2 19h20"></path></svg>
+                  <div style="display: flex; flex-direction: column"><span style="font-weight: 500">Firefox on macOS</span><span style="font-size: 12px; color: #52525b">Signed in Dec 10</span></div>
+                </div>
+              </th>
+              <td style="padding: 12px 16px; color: #52525b">Dec 14</td>
+              <td style="padding: 12px 16px; text-align: right"><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; color: #18181b; cursor: pointer">Revoke</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

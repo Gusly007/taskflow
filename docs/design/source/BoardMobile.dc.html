@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project board on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#18181b}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; background: #ffffff; color: #18181b; font-family: 'Geist', system-ui, sans-serif">
+  <header style="flex-shrink: 0; height: 56px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 4px; background: #fafafa; border-bottom: 1px solid #e4e4e7">
+    <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: #18181b; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </button>
+    <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600">
+      <span style="width: 10px; height: 10px; border-radius: 3px; background: #0d9488"></span>
+      Refonte du site web
+    </span>
+    <a href="Search.dc.html" aria-label="Search" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #18181b">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    </a>
+  </header>
+
+  <div style="flex-shrink: 0; padding: 12px 16px 0; display: flex; align-items: center; gap: 8px">
+    <div role="tablist" aria-label="View" style="flex: 1; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f4f4f5">
+      <button type="button" role="tab" aria-selected="true" style="flex: 1; height: 36px; border: 0; border-radius: 6px; background: #ffffff; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08); font: inherit; font-size: 14px; font-weight: 500; color: #18181b">Board</button>
+      <button type="button" role="tab" aria-selected="false" style="flex: 1; height: 36px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 14px; color: #52525b">List</button>
+    </div>
+    <button type="button" aria-label="Filters" style="width: 44px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #18181b">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Statuses" style="flex-shrink: 0; display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto">
+    <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+      <a href="#" style="flex-shrink: 0; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.color}}; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap">
+        {{c.label}}
+        <span style="font-size: 12px; opacity: 0.75">{{c.n}}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 18px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="{{g.r}}" stroke="{{g.sc}}" stroke-width="1.5" stroke-dasharray="{{g.dash}}" fill="{{g.fill}}"></circle><path d="{{g.inner}}" fill="{{g.sc}}"></path><path d="{{g.check}}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          {{g.label}}
+          <span style="font-weight: 500; color: #52525b">{{g.n}}</span>
+        </h2>
+        <sc-for list="{{g.tasks}}" as="t" hint-placeholder-count="2">
+          <a href="TaskMobile.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #e4e4e7; border-radius: 10px; background: #ffffff; text-decoration: none; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04)">
+            <span style="font-size: 15px; font-weight: 500; line-height: 1.35">{{t.title}}</span>
+            <span style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #52525b">
+              <svg width="14" height="14" viewBox="0 0 16 16" role="img" aria-label="{{t.plabel}}"><rect x="2" y="10" width="3" height="4" rx="1" fill="{{t.pc}}"></rect><rect x="7" y="6" width="3" height="8" rx="1" fill="{{t.pc}}" opacity="{{t.p2}}"></rect><rect x="12" y="2" width="3" height="12" rx="1" fill="{{t.pc}}" opacity="{{t.p3}}"></rect></svg>
+              <span style="display: flex; align-items: center; gap: 4px; color: {{t.dueColor}}; font-weight: {{t.dueWeight}}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+                {{t.due}}
+              </span>
+              <span title="{{t.ownerLabel}}" style="margin-left: auto; width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; background: {{t.avBg}}; color: {{t.avFg}}">{{t.initial}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </section>
+    </sc-for>
+  </div>
+
+  <a href="TaskMobile.dc.html" aria-label="New task" style="position: absolute; right: 20px; bottom: 28px; width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; background: #f5a524; color: #111111; box-shadow: 0 10px 24px rgba(24, 24, 27, 0.22)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const SC = { backlog: '#8a8a93', todo: '#52525b', 'in-progress': '#2563eb', 'in-review': '#7c3aed', done: '#16a34a' };
+    const LABEL = { backlog: 'Backlog', todo: 'To do', 'in-progress': 'In progress', 'in-review': 'In review', done: 'Done' };
+    const icon = (s) => ({
+      sc: SC[s], label: LABEL[s], r: s === 'done' ? 6.75 : 6, fill: s === 'done' ? SC[s] : 'none',
+      dash: s === 'backlog' ? '2.2 2' : 'none',
+      inner: s === 'in-progress' ? 'M8 4.5a3.5 3.5 0 0 1 0 7z' : s === 'in-review' ? 'M8 4.5a3.5 3.5 0 1 1-3.5 3.5H8z' : '',
+      check: s === 'done' ? 'M5.2 8.3l1.9 1.9 3.7-4' : '',
+    });
+    const prio = (p) => {
+      const l = { low: 1, medium: 2, high: 3 }[p];
+      return { pc: p === 'high' ? '#b91c1c' : '#52525b', p2: l >= 2 ? 1 : 0.25, p3: l >= 3 ? 1 : 0.25, plabel: 'Priority: ' + p.charAt(0).toUpperCase() + p.slice(1) };
+    };
+    const D = { initial: 'D', ownerLabel: 'Owner: Demo', avBg: '#fde7c0', avFg: '#7c4a03' };
+    const A = { initial: 'A', ownerLabel: 'Owner: Alice Martin', avBg: '#dbeafe', avFg: '#1e3a8a' };
+    const card = (title, priority, due, who, late) => Object.assign({ title, due,
+      dueColor: late ? '#b91c1c' : '#52525b', dueWeight: late ? 600 : 400 }, prio(priority), who);
+    const chip = (label, n, on) => ({ label, n, bg: on ? '#18181b' : '#ffffff', color: on ? '#ffffff' : '#18181b', border: on ? '#18181b' : '#e4e4e7' });
+    const group = (status, tasks) => Object.assign({ n: tasks.length, tasks }, icon(status));
+    return {
+      chips: [chip('To do', 2, true), chip('In progress', 1), chip('In review', 1), chip('Done', 1), chip('Backlog', 1)],
+      groups: [
+        group('todo', [card('Optimiser les images', 'low', 'Jan 8', D), card('Page mentions légales', 'low', 'Dec 23', A)]),
+        group('in-progress', [card('Formulaire de contact', 'high', 'Dec 12 · 5 days late', A, true)]),
+        group('in-review', [card('Intégrer le nouveau header', 'medium', 'Tomorrow', D)]),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

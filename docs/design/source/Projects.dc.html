@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#18181b}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #ffffff; color: #18181b; font-family: 'Geist', system-ui, sans-serif">
+  <div style="flex: 1 1 240px; background: #fafafa; border-right: 1px solid #e4e4e7">
+    <dc-import name="Sidebar" active="projects" hint-size="100%,920px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Projects</h1>
+        <p style="margin: 0; font-size: 14px; color: #52525b">3 projects · 2 you own, 1 shared with you</p>
+      </div>
+      <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; background: #f5a524; color: #111111; font-size: 14px; font-weight: 500; text-decoration: none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        New project
+      </a>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div role="tablist" aria-label="Filter projects" style="display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f4f4f5">
+        <button type="button" role="tab" aria-selected="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: #ffffff; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08); font: inherit; font-size: 13px; font-weight: 500; color: #18181b; cursor: pointer">All · 3</button>
+        <button type="button" role="tab" aria-selected="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: #52525b; cursor: pointer">Owned · 2</button>
+        <button type="button" role="tab" aria-selected="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: #52525b; cursor: pointer">Shared with me · 1</button>
+      </div>
+      <button type="button" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; color: #18181b; cursor: pointer">
+        Sort: Next due date
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px">
+      <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+        <a href="{{p.href}}" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid #e4e4e7; border-radius: 12px; background: #ffffff; text-decoration: none; color: #18181b">
+          <span style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #ffffff; background: {{p.color}}">{{p.letter}}</span>
+            <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">{{p.name}}</span>
+            <span style="font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: {{p.roleBg}}; color: {{p.roleFg}}">{{p.role}}</span>
+          </span>
+          <span style="font-size: 14px; line-height: 1.5; color: #52525b; min-height: 42px">{{p.description}}</span>
+          <span style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; color: #52525b; font-variant-numeric: tabular-nums"><span>{{p.progress}}</span><span style="font-weight: 600; color: #18181b">{{p.pct}}</span></span>
+            <span style="height: 8px; background: #f4f4f5; border-radius: 4px; overflow: hidden"><span style="display: block; height: 100%; width: {{p.pct}}; background: #16a34a; border-radius: 0 4px 4px 0"></span></span>
+          </span>
+          <span style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #52525b">
+            <sc-for list="{{p.statuses}}" as="s" hint-placeholder-count="5">
+              <span title="{{s.label}}" style="display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="{{s.r}}" stroke="{{s.sc}}" stroke-width="1.5" stroke-dasharray="{{s.dash}}" fill="{{s.fill}}"></circle><path d="{{s.inner}}" fill="{{s.sc}}"></path><path d="{{s.check}}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{s.label}}:</span>
+                {{s.n}}
+              </span>
+            </sc-for>
+          </span>
+          <span style="display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid #f4f4f5">
+            <span style="display: flex">
+              <sc-for list="{{p.members}}" as="m" hint-placeholder-count="2">
+                <span title="{{m.name}}" style="width: 26px; height: 26px; margin-right: -6px; border-radius: 13px; border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; background: {{m.bg}}; color: {{m.fg}}">{{m.initial}}</span>
+              </sc-for>
+            </span>
+            <span style="margin-left: auto; font-size: 12px; color: {{p.noteColor}}; font-weight: {{p.noteWeight}}">{{p.note}}</span>
+          </span>
+        </a>
+      </sc-for>
+      <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 260px; border: 1.5px dashed #d4d4d8; border-radius: 12px; color: #52525b; text-decoration: none; font-size: 14px">
+        <span style="width: 40px; height: 40px; border-radius: 20px; background: #f4f4f5; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </span>
+        <span style="font-weight: 500; color: #18181b">Create a project</span>
+        <span style="font-size: 13px">Group tasks and invite your team</span>
+      </a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const SC = { backlog: '#8a8a93', todo: '#52525b', 'in-progress': '#2563eb', 'in-review': '#7c3aed', done: '#16a34a' };
+    const LABEL = { backlog: 'Backlog', todo: 'To do', 'in-progress': 'In progress', 'in-review': 'In review', done: 'Done' };
+    const icon = (s) => ({
+      sc: SC[s], label: LABEL[s], r: s === 'done' ? 6.75 : 6, fill: s === 'done' ? SC[s] : 'none',
+      dash: s === 'backlog' ? '2.2 2' : 'none',
+      inner: s === 'in-progress' ? 'M8 4.5a3.5 3.5 0 0 1 0 7z' : s === 'in-review' ? 'M8 4.5a3.5 3.5 0 1 1-3.5 3.5H8z' : '',
+      check: s === 'done' ? 'M5.2 8.3l1.9 1.9 3.7-4' : '',
+    });
+    const statuses = (counts) => ['backlog', 'todo', 'in-progress', 'in-review', 'done'].map((s, i) => Object.assign({ n: counts[i] }, icon(s)));
+    const D = { initial: 'D', name: 'Demo', bg: '#fde7c0', fg: '#7c4a03' };
+    const A = { initial: 'A', name: 'Alice Martin', bg: '#dbeafe', fg: '#1e3a8a' };
+    const owner = { role: 'Owner', roleBg: '#f4f4f5', roleFg: '#3f3f46' };
+    const viewer = { role: 'Viewer', roleBg: '#eef2ff', roleFg: '#3730a3' };
+    return {
+      projects: [
+        Object.assign({ name: 'Refonte du site web', letter: 'R', color: '#0d9488', href: 'Board.dc.html',
+          description: 'Nouvelle version du site vitrine et de l’espace client.',
+          progress: '1 of 6 tasks done', pct: '17%', statuses: statuses([1, 2, 1, 1, 1]), members: [D, A],
+          note: '1 overdue', noteColor: '#b91c1c', noteWeight: 600 }, owner),
+        Object.assign({ name: 'Application mobile', letter: 'A', color: '#ea580c', href: '#',
+          description: 'Première version iOS / Android.',
+          progress: '1 of 4 tasks done', pct: '25%', statuses: statuses([1, 1, 1, 0, 1]), members: [D],
+          note: '1 overdue', noteColor: '#b91c1c', noteWeight: 600 }, owner),
+        Object.assign({ name: 'Campagne marketing T1', letter: 'C', color: '#db2777', href: '#',
+          description: 'Lancement de la campagne du premier trimestre 2027.',
+          progress: '1 of 3 tasks done', pct: '33%', statuses: statuses([1, 0, 1, 0, 1]), members: [A, D],
+          note: 'Next due Dec 20', noteColor: '#52525b', noteWeight: 400 }, viewer),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
