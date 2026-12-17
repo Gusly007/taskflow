@@ -26,6 +26,11 @@ npm ci
 npm run dev                  # http://localhost:3001 (the API keeps 3000)
 ```
 
+With Docker, `docker compose up -d --build` at the repo root starts the web app with the API and
+the database (see the root README). The image (`Dockerfile`) uses Next's `standalone` output
+(`next.config.ts`): a minimal `server.js` with only the `node_modules` it needs. `API_URL` and
+`SESSION_SECRET` are read when the container starts, not at build time.
+
 ## Architecture
 
 ```

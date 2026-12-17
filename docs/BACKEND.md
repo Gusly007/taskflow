@@ -1,7 +1,7 @@
 # Backend TaskFlow — Récap
 
 > Doc vivante : à mettre à jour à chaque nouvelle route, couche, modèle ou correction.
-> Dernière mise à jour : **2026-12-16**
+> Dernière mise à jour : **2026-12-17**
 
 ---
 
@@ -24,7 +24,7 @@ npm test                  # tests (SQLite en mémoire, ts-jest vérifie aussi le
 npm run test:coverage     # tests + couverture
 npm run build             # compile src/ en JavaScript dans dist/
 npm start                 # lance la version compilée (dist/server.js)
-docker compose up -d      # API + PostgreSQL 16 en conteneurs
+docker compose up -d      # API + front + PostgreSQL 16 en conteneurs (SESSION_SECRET dans .env pour le front)
 ```
 
 - API : `http://localhost:3000`
@@ -243,7 +243,7 @@ tests/
 La CI (`.github/workflows/ci.yml`) tourne à chaque push et PR, avec 3 jobs :
 - **Run tests** : `npm ci` + `npm test` (ts-jest vérifie les types : une erreur de type fait échouer les tests).
 - **Migrations on PostgreSQL** : sur un vrai PostgreSQL 16, `npm run build` puis les migrations **compilées**, comme dans l'image Docker : `node dist/db/migrator.js up` → `down:all` → `up` → `status`. `npm ci --include=dev` car `NODE_ENV=production` sauterait les devDependencies (TypeScript).
-- **Docker build** : vérifie que l'image de prod se construit (lock file, Dockerfile, compilation `tsc`).
+- **Docker build** : vérifie que les images de prod de l'API et du front se construisent (lock files, Dockerfiles, compilation `tsc`, `next build`).
 
 Le Dockerfile a 3 étapes : `build` (compile le TypeScript), `deps` (dépendances de prod seulement), puis l'image finale qui ne contient que `dist/` et les dépendances de prod (ni sources TypeScript, ni compilateur, ni tests).
 
@@ -283,6 +283,7 @@ Le Dockerfile a 3 étapes : `build` (compile le TypeScript), `deps` (dépendance
 | 2026-12-16 | **Refresh tokens (émission)** : `register` et `login` renvoient `refreshToken` en plus de `token` et enregistrent son empreinte SHA-256 (`refreshTokenRepository`, une session par connexion) · `REFRESH_TOKEN_EXPIRES_DAYS` (7 j par défaut) · 234 → 236 tests |
 | 2026-12-16 | **Refresh tokens (rotation)** : `POST /auth/refresh` (rotation, expiration glissante, vol détecté → toutes les sessions révoquées) · `POST /auth/logout` (204) · JWT d'accès à **15 min** par défaut · front : `proxy.ts` rafraîchit le token avant chaque page / Server Action, cookie de session de 7 jours, déconnexion qui révoque la session · 236 → 248 tests |
 | 2026-12-16 | **Revue de code des refresh tokens** : token suivant dérivé de l'ancien (`deriveNextRefreshToken`) → même réponse pour un token présenté deux fois en 30 s (requêtes concurrentes, nouvel essai) au lieu d'une session en plus · après 30 s, remplaçant inutilisé → seule cette session est fermée (plus de fausse alerte de vol si une réponse se perd) · rotation atomique : un rafraîchissement simultané à une déconnexion ne recrée plus de session · `/session-expired` ne révoque plus la session (GET déclenchable par un autre site) · proxy : 503 au lieu d'une déconnexion si l'API est indisponible et le token expiré · 248 → 252 tests |
+| 2026-12-17 | **Front dockerisé** : `web/Dockerfile` (Node 22, sortie `standalone` de Next, utilisateur non root, healthcheck sur `/login`) · service `web` dans `docker-compose.yml` (port 3001, `API_URL=http://api:3000`, `SESSION_SECRET` lu dans `.env`) · `web/` exclu du contexte Docker de l'API · CI : le job Docker build construit aussi l'image du front |
 
 ---
 

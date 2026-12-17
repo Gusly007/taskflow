@@ -91,7 +91,8 @@ jobs:
       - name: Show migration status
         run: node dist/db/migrator.js status
 
-  # Makes sure the production image still builds (a broken lock file or Dockerfile fails here).
+  # Makes sure the production images still build (a broken lock file or Dockerfile fails here).
+  # The web image runs next build, so it also type checks the web app.
   docker:
     name: Docker build
     runs-on: ubuntu-latest
@@ -100,5 +101,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build image
+      - name: Build API image
         run: docker build -t taskflow-api:ci .
+
+      - name: Build web image
+        run: docker build -t taskflow-web:ci ./web

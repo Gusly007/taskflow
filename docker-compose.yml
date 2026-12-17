@@ -22,6 +22,19 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  web:
+    build: ./web
+    ports:
+      - "${WEB_PORT:-3001}:3001"
+    environment:
+      # The Next.js server reaches the API through the compose network, not through the host.
+      API_URL: http://api:3000
+      SESSION_SECRET: ${SESSION_SECRET}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
   db:
     image: postgres:16-alpine
     environment:

@@ -61,9 +61,9 @@ manage projects with full data isolation.
 ├── src/                API source (Express, TypeScript)
 ├── tests/              API tests: unit/ and integration/
 ├── docs/BACKEND.md     living backend notes (French)
-├── web/                Next.js web app (see web/README.md)
+├── web/                Next.js web app (see web/README.md), with its own Dockerfile
 ├── Dockerfile          production image of the API (compiled JavaScript only)
-├── docker-compose.yml  API + PostgreSQL 16
+├── docker-compose.yml  web app + API + PostgreSQL 16
 └── .github/workflows/  CI
 ```
 
@@ -148,14 +148,23 @@ Open http://localhost:3001 and create an account.
 > Use `npm ci` rather than `npm install`: on Windows, `npm install` can drop optional
 > dependencies of other platforms from `package-lock.json`, which then breaks `npm ci` in CI and Docker.
 
-### Run the API with Docker
+### Run everything with Docker
 
-Starts the API and a PostgreSQL 16 database (the web app is not containerized yet).
-`DB_PASSWORD` and `JWT_SECRET` are read from `.env`.
+Starts the web app (http://localhost:3001), the API (http://localhost:3000) and a PostgreSQL 16
+database. `DB_PASSWORD`, `JWT_SECRET` and `SESSION_SECRET` are read from `.env`; `PORT` and
+`WEB_PORT` change the host ports.
 
 ```bash
 docker compose up -d --build
 ```
+
+The web image is built from Next.js' `standalone` output and runs with `NODE_ENV=production`, so
+the session cookie is `Secure`: browsers accept it on `http://localhost`, but on a server the web
+app must be served over HTTPS (behind a reverse proxy such as Caddy or nginx) or nobody can log in.
+The browser only talks to the web app, so in production the API port does not need to be published.
+
+> On Windows, run `docker compose` from PowerShell or cmd if the build fails in Git Bash with
+> `failed to execute bake`.
 
 ### Scripts
 
@@ -197,6 +206,10 @@ REFRESH_TOKEN_EXPIRES_DAYS=7       # lifetime of a session (refresh token), in d
 AUTH_RATE_LIMIT_MAX=10             # login: failed attempts per IP per window; register: attempts
 AUTH_RATE_LIMIT_WINDOW_MINUTES=15
 TRUST_PROXY=0                      # set to 1 behind a reverse proxy (Render, Fly, nginx...)
+
+# Docker Compose only (web service)
+SESSION_SECRET=                    # the web app's SESSION_SECRET: openssl rand -base64 32
+WEB_PORT=3001                      # host port of the web app
 ```
 
 ### Web — `web/.env.local`
@@ -407,9 +420,10 @@ tests/
 CI (`.github/workflows/ci.yml`) runs on every push and pull request:
 - **Run tests**: the API test suite
 - **Migrations on PostgreSQL**: every migration up, down and up again on a real PostgreSQL 16, from the compiled `dist/`
-- **Docker build**: checks that the production image builds
+- **Docker build**: checks that the production images of the API and the web app build (the web
+  image runs `next build`, which also type checks the web app)
 
-The web app has no automated tests yet: check it with `npm run lint` and `npm run typecheck` in `web/` (not run in CI yet).
+The web app has no automated tests yet: check it with `npm run lint` and `npm run typecheck` in `web/` (lint is not run in CI yet).
 
 ---
 
