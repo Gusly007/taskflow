@@ -1,0 +1,52 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-17T15:10:00Z" },
+  "title": "TaskFlow — maquette finale",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Login.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 800, "title": "Connexion", "expand": "fill", "is_interactive": true },
+    "ForgotPassword.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 800, "title": "Mot de passe oublié", "expand": "fill", "is_interactive": true },
+    "Main.dc.html": { "x": 0, "y": 1220, "w": 1440, "h": 1040, "title": "Tableau de bord", "expand": "fill", "is_interactive": true },
+    "Projects.dc.html": { "x": 1520, "y": 1220, "w": 1440, "h": 940, "title": "Projets", "expand": "fill", "is_interactive": true },
+    "Board.dc.html": { "x": 3040, "y": 1220, "w": 1440, "h": 940, "title": "Kanban du projet", "expand": "fill", "is_interactive": true },
+    "TaskDetail.dc.html": { "x": 0, "y": 2680, "w": 1440, "h": 1100, "title": "Détail d'une tâche", "expand": "fill", "is_interactive": true },
+    "ProjectSettings.dc.html": { "x": 1520, "y": 2680, "w": 1440, "h": 1180, "title": "Membres et rôles", "expand": "fill", "is_interactive": true },
+    "Profile.dc.html": { "x": 3040, "y": 2680, "w": 1440, "h": 1180, "title": "Profil et sessions actives", "expand": "fill", "is_interactive": true },
+    "Search.dc.html": { "x": 4560, "y": 2680, "w": 1440, "h": 1040, "title": "Recherche Ctrl+K", "expand": "fill", "is_interactive": true },
+    "BoardMobile.dc.html": { "x": 0, "y": 4280, "w": 390, "h": 844, "title": "Kanban — mobile", "is_interactive": true },
+    "TaskMobile.dc.html": { "x": 470, "y": 4280, "w": 390, "h": 844, "title": "Tâche — mobile", "is_interactive": true },
+    "BoardDark.dc.html": { "x": 940, "y": 4280, "w": 1440, "h": 940, "title": "Kanban — thème sombre", "expand": "fill", "is_interactive": true },
+    "Sidebar.dc.html": { "x": 0, "y": 5640, "w": 240, "h": 920, "title": "Barre latérale (composant)", "is_interactive": true }
+  },
+  "order": [
+    "Main.dc.html",
+    "Login.dc.html",
+    "ForgotPassword.dc.html",
+    "Projects.dc.html",
+    "Board.dc.html",
+    "TaskDetail.dc.html",
+    "ProjectSettings.dc.html",
+    "Profile.dc.html",
+    "Search.dc.html",
+    "BoardMobile.dc.html",
+    "TaskMobile.dc.html",
+    "BoardDark.dc.html",
+    "Sidebar.dc.html"
+  ],
+  "notes": {
+    "row1": { "x": 0, "y": -300, "text": "1 · Accès", "kind": "title1", "maxW": 2640 },
+    "row2": { "x": 0, "y": 920, "text": "2 · Espace de travail", "kind": "title1", "maxW": 4480 },
+    "row3": { "x": 0, "y": 2380, "text": "3 · Tâche, équipe et compte", "kind": "title1", "maxW": 6000 },
+    "row4": { "x": 0, "y": 3980, "text": "4 · Mobile et thème sombre", "kind": "title1", "maxW": 2380 },
+    "row5": { "x": 0, "y": 5340, "text": "Composant partagé", "kind": "title1", "maxW": 1200 },
+    "scope": {
+      "x": 2760,
+      "y": 0,
+      "w": 460,
+      "fill": "orange",
+      "text": "Ce que couvre la maquette\n\n• Projets, membres et rôles (l'API le fait déjà)\n• Kanban par projet, glisser-déposer\n• Commentaires et historique des tâches\n• Tableau de bord\n• Recherche globale Ctrl+K\n• Sessions actives (refresh tokens)\n• Mot de passe oublié, connexion GitHub, compte démo\n• Mobile et thème sombre\n\nDonnées : ta base de démo (Demo, Alice Martin). Bonus non dessiné : notifications en temps réel."
+    }
+  },
+  "designSystems": []
+}

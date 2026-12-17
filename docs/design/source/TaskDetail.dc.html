@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#18181b}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #ffffff; color: #18181b; font-family: 'Geist', system-ui, sans-serif">
+  <div style="flex: 1 1 240px; background: #fafafa; border-right: 1px solid #e4e4e7">
+    <dc-import name="Sidebar" active="board" hint-size="100%,920px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <nav aria-label="Breadcrumb" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: #52525b">
+        <a href="Projects.dc.html" style="color: #52525b">Projects</a>
+        <span aria-hidden="true">/</span>
+        <a href="Board.dc.html" style="color: #52525b">Refonte du site web</a>
+        <span aria-hidden="true">/</span>
+        <span style="color: #18181b">Formulaire de contact</span>
+      </nav>
+      <div style="display: flex; gap: 6px">
+        <button type="button" aria-label="Copy link" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; color: #52525b; cursor: pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
+        </button>
+        <a href="Board.dc.html" aria-label="Close" style="width: 36px; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #e4e4e7; border-radius: 6px; color: #52525b">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px">
+      <article style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px">
+            <span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 999px; font-weight: 500">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="#2563eb" stroke-width="1.5"></circle><path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="#2563eb"></path></svg>
+              In progress
+            </span>
+            <span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #fef2f2; color: #b91c1c; font-weight: 600">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              5 days overdue
+            </span>
+            <span style="color: #52525b; font-family: 'Geist Mono', ui-monospace, monospace">#3</span>
+          </div>
+          <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em">Formulaire de contact</h1>
+        </div>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Description</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; max-width: 680px">Formulaire de la page Contact : nom, email, sujet et message. Les messages arrivent dans la boîte support et l’utilisateur reçoit un accusé de réception.</p>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 16px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Comments <span style="font-weight: 500; color: #52525b">2</span></h2>
+          <div style="display: flex; gap: 12px">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #dbeafe; color: #1e3a8a">A</span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <p style="margin: 0; font-size: 13px"><strong style="font-weight: 600">Alice Martin</strong> <span style="color: #52525b">· 2 h ago</span></p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.55">L’envoi fonctionne. Il reste la validation côté serveur et le message de confirmation.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #fde7c0; color: #7c4a03">D</span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <p style="margin: 0; font-size: 13px"><strong style="font-weight: 600">Demo</strong> <span style="color: #52525b">· 1 h ago</span></p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.55"><span style="padding: 1px 4px; border-radius: 4px; background: #fff3dc; color: #7c4a03; font-weight: 500">@Alice Martin</span> je relis la PR demain matin. Pense à limiter les envois par IP, comme pour le login.</p>
+            </div>
+          </div>
+          <form style="display: flex; gap: 12px">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #fde7c0; color: #7c4a03">D</span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden">
+              <label for="comment" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Write a comment</label>
+              <textarea id="comment" rows="3" placeholder="Write a comment… Type @ to mention someone" style="border: 0; outline: none; resize: none; padding: 12px; font: inherit; font-size: 14px; color: #18181b; background: #ffffff"></textarea>
+              <div style="display: flex; align-items: center; justify-content: flex-end; padding: 8px; background: #fafafa; border-top: 1px solid #f0f0f2">
+                <button type="button" style="height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: #f5a524; color: #111111; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Comment</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Activity</h2>
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+            <sc-for list="{{activity}}" as="e" hint-placeholder-count="5">
+              <li style="display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.5">
+                <span aria-hidden="true" style="flex-shrink: 0; width: 22px; height: 22px; margin-top: -1px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; background: {{e.bg}}; color: {{e.fg}}">{{e.initial}}</span>
+                <span style="flex: 1; min-width: 0; color: #52525b"><strong style="color: #18181b; font-weight: 600">{{e.who}}</strong> {{e.text}}</span>
+                <span style="font-size: 12px; color: #52525b; white-space: nowrap">{{e.when}}</span>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+      </article>
+
+      <aside aria-label="Task details" style="flex: 1 1 300px; box-sizing: border-box; padding: 20px; border: 1px solid #e4e4e7; border-radius: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 18px">
+        <dl style="margin: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr); row-gap: 14px; column-gap: 12px; align-items: center; font-size: 13px">
+          <dt style="color: #52525b">Status</dt>
+          <dd style="margin: 0">
+            <button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; color: #18181b; cursor: pointer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="#2563eb" stroke-width="1.5"></circle><path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="#2563eb"></path></svg>
+              In progress
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+          </dd>
+          <dt style="color: #52525b">Priority</dt>
+          <dd style="margin: 0; display: flex; align-items: center; gap: 6px">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="10" width="3" height="4" rx="1" fill="#b91c1c"></rect><rect x="7" y="6" width="3" height="8" rx="1" fill="#b91c1c"></rect><rect x="12" y="2" width="3" height="12" rx="1" fill="#b91c1c"></rect></svg>
+            High
+          </dd>
+          <dt style="color: #52525b">Due date</dt>
+          <dd style="margin: 0; display: flex; flex-direction: column; gap: 2px">
+            <span>Dec 12, 2026</span>
+            <span style="font-size: 12px; font-weight: 600; color: #b91c1c">5 days overdue</span>
+          </dd>
+          <dt style="color: #52525b">Project</dt>
+          <dd style="margin: 0"><a href="Board.dc.html" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none"><span style="width: 8px; height: 8px; border-radius: 4px; background: #0d9488"></span>Refonte du site web</a></dd>
+          <dt style="color: #52525b">Created</dt>
+          <dd style="margin: 0">Dec 2, 2026</dd>
+        </dl>
+
+        <div style="height: 1px; background: #e4e4e7"></div>
+
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h2 style="margin: 0; font-size: 13px; font-weight: 600">People with access</h2>
+            <button type="button" style="display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12px; font-weight: 500; color: #18181b; cursor: pointer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              Add
+            </button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+            <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e3a8a">A</span>
+            <span style="flex: 1; min-width: 0">Alice Martin</span>
+            <span style="font-size: 12px; color: #52525b">Owner</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+            <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #fde7c0; color: #7c4a03">D</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Demo <span style="color: #52525b">(you)</span></span><span style="font-size: 12px; color: #52525b">Through the project</span></span>
+            <span style="font-size: 12px; color: #52525b">Editor</span>
+          </div>
+        </section>
+
+        <div style="height: 1px; background: #e4e4e7"></div>
+
+        <p style="margin: 0; display: flex; gap: 8px; font-size: 12px; line-height: 1.5; color: #52525b">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          You can edit this task. Only Alice Martin, who created it, can delete it.
+        </p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = { initial: 'D', who: 'Demo', bg: '#fde7c0', fg: '#7c4a03' };
+    const A = { initial: 'A', who: 'Alice Martin', bg: '#dbeafe', fg: '#1e3a8a' };
+    const S = { initial: '!', who: 'TaskFlow', bg: '#fef2f2', fg: '#b91c1c' };
+    return {
+      activity: [
+        Object.assign({ text: 'created the task', when: 'Dec 2' }, A),
+        Object.assign({ text: 'changed the priority from Medium to High', when: 'Dec 8' }, D),
+        Object.assign({ text: 'moved the task from To do to In progress', when: 'Dec 9' }, A),
+        Object.assign({ text: 'marked the task overdue: the due date passed', when: 'Dec 13' }, S),
+        Object.assign({ text: 'commented', when: '2 h ago' }, A),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
