@@ -12,8 +12,11 @@ refresh token and the user, and lives as long as the refresh token (7 days, exte
 refresh). A minute before the access token expires, `proxy.ts` trades the refresh token for new
 tokens (`POST /auth/refresh`) and rewrites the cookie, before the page or Server Action runs.
 If the API refuses the refresh token (revoked, expired), the cookie is dropped and the user goes
-to `/login`. If the API can't be reached and the access token has already expired, the request
-gets a 503 ("try again") and the session is kept. Logging out revokes the refresh token on the API.
+to `/login`. If the API can't be reached (or takes more than 10 s) and the access token has already
+expired, the request gets a 503 ("try again") and the session is kept. If a page is so slow that the
+access token expires before it calls the API, the API answers 401 and the page sends the user to
+`/session-expired`, which does the refresh and brings them back to the same page.
+Logging out revokes the refresh token on the API.
 
 ## Run it
 
@@ -38,7 +41,7 @@ app/                      routing only: short pages that read the URL, call a se
   (app)/                  pages that need a user (the layout checks the session)
     @modal/               routes shown as a dialog over the page: (.)tasks/new and (.)tasks/[id]
     tasks/new/, tasks/[id]/  the same form / task detail as a full page (direct link, refresh)
-  session-expired/        Route Handler: drops the cookie when the API answers 401
+  session-expired/        Route Handler, when the API answers 401: refreshes an expired access token, or drops the cookie
 features/                 everything about one domain lives together
   auth/                   auth.service.ts, auth.actions.ts, auth.schemas.ts, auth.types.ts, components/
   tasks/                  task.service.ts, task.actions.ts, task.types.ts, task.schemas.ts, task-labels.ts (status / priority labels), search-params.ts (URL -> typed params: views, filters, sort, page), task-views.ts (titles), task-list-page.ts / task-detail.ts (page loaders), task-dates.ts, components/

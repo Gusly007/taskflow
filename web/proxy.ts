@@ -3,14 +3,22 @@
 //    for new tokens and rewrites the cookie. It has to happen here, before rendering: Server
 //    Components can't set cookies.
 // 2. Optimistic redirects: it reads the cookie, it doesn't verify the token. lib/dal.ts is the real guard.
+// 3. Tells the page where the user is (CURRENT_PATH_HEADER): if the access token still expires during
+//    a slow page, app/session-expired refreshes it and brings the user back there.
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, accessTokenExpiresSoon, decodeSession, encodeSession, sessionCookieOptions } from '@/lib/session';
-import { refreshSession } from '@/lib/session-refresh';
+import { CURRENT_PATH_HEADER } from '@/lib/paths';
+import {
+  REFRESH_MARGIN_MS,
+  SESSION_COOKIE,
+  accessTokenExpiresSoon,
+  decodeSession,
+  encodeSession,
+  sessionCookieOptions,
+} from '@/lib/session';
+import { refreshSession, unavailableResponse } from '@/lib/session-refresh';
 
 const PROTECTED_PREFIXES = ['/tasks'];
 const AUTH_PAGES = ['/login', '/register'];
-// Refresh a minute early, so the token can't expire between here and the API call.
-const REFRESH_MARGIN_MS = 60 * 1000;
 
 type CookieUpdate = { value: string; expiresAt: Date } | 'delete' | null;
 
@@ -30,12 +38,9 @@ export default async function proxy(request: NextRequest) {
       session = null;
       cookieUpdate = 'delete';
     } else if (accessTokenExpiresSoon(session.token, 0)) {
-      // 'unavailable' with an access token already expired: the page would get a 401 from the API and
-      // end the session. Keep the cookie and ask to retry instead.
-      return new NextResponse('TaskFlow is temporarily unavailable. Please try again in a moment.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '5' },
-      });
+      // 'unavailable' (API down or too slow) with an access token already expired: the page could
+      // not call the API. Keep the cookie and ask to retry instead.
+      return unavailableResponse();
     }
     // 'unavailable' with a token still valid for a little while: carry on, the next request retries.
   }
@@ -48,13 +53,13 @@ export default async function proxy(request: NextRequest) {
     response = NextResponse.redirect(url);
   } else if (AUTH_PAGES.includes(pathname) && session) {
     response = NextResponse.redirect(new URL('/tasks', request.url));
-  } else if (cookieUpdate) {
+  } else {
     // This request's page or Server Action reads the cookie from the request: hand it the new one.
     if (cookieUpdate === 'delete') request.cookies.delete(SESSION_COOKIE);
-    else request.cookies.set(SESSION_COOKIE, cookieUpdate.value);
-    response = NextResponse.next({ request: { headers: request.headers } });
-  } else {
-    response = NextResponse.next();
+    else if (cookieUpdate) request.cookies.set(SESSION_COOKIE, cookieUpdate.value);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(CURRENT_PATH_HEADER, pathname + search); // replaces any value sent by the browser
+    response = NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   // And the browser keeps it for the next requests.
