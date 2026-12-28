@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../../src/app';
 import { sequelize } from '../../src/config/db';
 import { migrator } from '../../src/db/migrator';
+import * as projectService from '../../src/services/projectService';
 import { createUser, createTask, type TaskJson, type TestUser } from '../helpers';
 
 interface ProjectJson {
@@ -96,6 +97,31 @@ describe('Projects API', () => {
       expect(roles).toEqual({ Website: 'editor', 'Editor own project': 'owner' });
     });
 
+    it('gives each project its owner and its members with their user, never the password', async () => {
+      await createProject(editor, { name: 'Editor own project' });
+
+      const res = await request(app).get('/api/projects').set(auth(editor));
+
+      expect(res.status).toBe(200);
+      const byName = Object.fromEntries(
+        (res.body.data as (ProjectJson & { owner: unknown; members: { userId: number; role: string; user: unknown }[] })[]).map(
+          (p) => [p.name, p],
+        ),
+      );
+      // Members of a project are listed whatever my role in it.
+      expect(byName.Website.owner).toEqual({ id: owner.userId, name: 'Test User', email: 'owner@test.com' });
+      expect(byName.Website.members.map((m) => [m.userId, m.role])).toEqual([
+        [editor.userId, 'editor'],
+        [viewer.userId, 'viewer'],
+      ]);
+      expect(byName.Website.members[1].user).toEqual({ id: viewer.userId, name: 'Test User', email: 'viewer@test.com' });
+      expect(byName.Website.owner).not.toHaveProperty('password');
+      expect(byName.Website.members[0].user).not.toHaveProperty('password');
+      // A project with nobody but its owner.
+      expect(byName['Editor own project'].owner).toEqual({ id: editor.userId, name: 'Test User', email: 'editor@test.com' });
+      expect(byName['Editor own project'].members).toEqual([]);
+    });
+
     it('returns an empty list for a user in no project', async () => {
       const res = await request(app).get('/api/projects').set(auth(outsider));
 
@@ -111,6 +137,14 @@ describe('Projects API', () => {
       expect(res.body.data.role).toBe('viewer');
     });
 
+    it('includes the owner name and email, never the password', async () => {
+      const res = await request(app).get(`/api/projects/${project.id}`).set(auth(viewer));
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.owner).toEqual({ id: owner.userId, name: 'Test User', email: 'owner@test.com' });
+      expect(res.body.data.owner).not.toHaveProperty('password');
+    });
+
     it('returns 404 to an outsider', async () => {
       const res = await request(app).get(`/api/projects/${project.id}`).set(auth(outsider));
 
@@ -121,6 +155,36 @@ describe('Projects API', () => {
       const res = await request(app).get('/api/projects/abc').set(auth(owner));
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  // Not wired to a route yet: called on the service, against the real database.
+  describe('projectService.getWithMembers', () => {
+    it('lets the owner in (the owner is never a project_members row)', async () => {
+      const result = await projectService.getWithMembers(project.id, owner.userId);
+
+      expect(result.role).toBe('owner');
+      expect(result.owner).toEqual({ id: owner.userId, name: 'Test User', email: 'owner@test.com' });
+      expect(result.members.map((m) => [m.userId, m.role])).toEqual([
+        [editor.userId, 'editor'],
+        [viewer.userId, 'viewer'],
+      ]);
+      expect(result.members[0].user).toEqual({ id: editor.userId, name: 'Test User', email: 'editor@test.com' });
+    });
+
+    it('gives a member their own role, with the URL id as a string', async () => {
+      const result = await projectService.getWithMembers(String(project.id), viewer.userId);
+
+      expect(result.role).toBe('viewer');
+      expect(result.members).toHaveLength(2);
+    });
+
+    it('returns 404 to an outsider, like a missing project', async () => {
+      await expect(projectService.getWithMembers(project.id, outsider.userId)).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Project not found',
+      });
+      await expect(projectService.getWithMembers(999999, owner.userId)).rejects.toMatchObject({ statusCode: 404 });
     });
   });
 
@@ -170,6 +234,15 @@ describe('Projects API', () => {
       expect(res.status).toBe(200);
       expect(res.body.data).toHaveLength(2);
       expect(res.body.data.map((m: { role: string }) => m.role).sort()).toEqual(['editor', 'viewer']);
+    });
+
+    it('lists each member with their user name and email, never the password', async () => {
+      const res = await request(app).get(`/api/projects/${project.id}/members`).set(auth(viewer));
+
+      expect(res.status).toBe(200);
+      const editorRow = res.body.data.find((m: { userId: number }) => m.userId === editor.userId);
+      expect(editorRow.user).toEqual({ id: editor.userId, name: 'Test User', email: 'editor@test.com' });
+      expect(editorRow.user).not.toHaveProperty('password');
     });
 
     it('returns 404 to an outsider listing members', async () => {

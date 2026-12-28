@@ -162,11 +162,11 @@ refresh_tokens      id, userId → users (cascade, indexée), tokenHash (unique)
 | Méthode | Route | Ce qu'elle fait | Accès |
 |---|---|---|---|
 | POST | `/api/projects` | Créer un projet (`name` requis, `description`) → je deviens propriétaire | Connecté |
-| GET | `/api/projects` | Projets dont je suis propriétaire ou membre, chacun avec mon `role` | Connecté |
-| GET | `/api/projects/:id` | Détail + mon `role` | Membre |
+| GET | `/api/projects` | Projets dont je suis propriétaire ou membre, chacun avec mon `role`, son `owner` (`id`, `name`, `email`) et ses `members` (chacun avec son `user`) · 2 requêtes pour les membres et propriétaires, quel que soit le nombre de projets | Connecté |
+| GET | `/api/projects/:id` | Détail + mon `role` + `owner` (`id`, `name`, `email`) | Membre |
 | PUT | `/api/projects/:id` | Renommer / décrire | Propriétaire |
 | DELETE | `/api/projects/:id` | Supprimer → 204 · les tâches sont gardées (`projectId` → null) | Propriétaire |
-| GET | `/api/projects/:id/members` | Lister les membres | Membre |
+| GET | `/api/projects/:id/members` | Lister les membres, chacun avec son `user` (`id`, `name`, `email`, jamais le mot de passe) | Membre |
 | POST | `/api/projects/:id/members` | Ajouter (`userId`, `role` = `viewer` par défaut) · 409 si déjà membre · 400 si c'est le propriétaire · 404 si l'utilisateur n'existe pas | Propriétaire |
 | PATCH | `/api/projects/:id/members/:userId` | Changer le rôle | Propriétaire |
 | DELETE | `/api/projects/:id/members/:userId` | Retirer un membre, ou quitter le projet (mon propre `userId`) · le propriétaire ne peut pas quitter (400) | Propriétaire, ou le membre lui-même |
@@ -284,6 +284,8 @@ Le Dockerfile a 3 étapes : `build` (compile le TypeScript), `deps` (dépendance
 | 2026-12-16 | **Refresh tokens (rotation)** : `POST /auth/refresh` (rotation, expiration glissante, vol détecté → toutes les sessions révoquées) · `POST /auth/logout` (204) · JWT d'accès à **15 min** par défaut · front : `proxy.ts` rafraîchit le token avant chaque page / Server Action, cookie de session de 7 jours, déconnexion qui révoque la session · 236 → 248 tests |
 | 2026-12-16 | **Revue de code des refresh tokens** : token suivant dérivé de l'ancien (`deriveNextRefreshToken`) → même réponse pour un token présenté deux fois en 30 s (requêtes concurrentes, nouvel essai) au lieu d'une session en plus · après 30 s, remplaçant inutilisé → seule cette session est fermée (plus de fausse alerte de vol si une réponse se perd) · rotation atomique : un rafraîchissement simultané à une déconnexion ne recrée plus de session · `/session-expired` ne révoque plus la session (GET déclenchable par un autre site) · proxy : 503 au lieu d'une déconnexion si l'API est indisponible et le token expiré · 248 → 252 tests |
 | 2026-12-17 | **Front dockerisé** : `web/Dockerfile` (Node 22, sortie `standalone` de Next, utilisateur non root, healthcheck sur `/login`) · service `web` dans `docker-compose.yml` (port 3001, `API_URL=http://api:3000`, `SESSION_SECRET` lu dans `.env`) · `web/` exclu du contexte Docker de l'API · CI : le job Docker build construit aussi l'image du front |
+| 2026-12-28 | **Utilisateurs dans les réponses projets** (LEFT JOIN `users`, seulement `id`, `name`, `email`) : `ProjectMember.belongsTo(User, as: 'user')` · `GET /projects/:id/members` → chaque membre avec son `user` · `GET /projects/:id` → `owner` (`findByIdWithOwner`, `findById` reste sans jointure pour les contrôles d'accès) · `GET /projects` → `owner` + `members` de chaque projet en 2 requêtes (`getMembersOfProjects`, regroupées dans le service ; mon rôle lu dans mes lignes de membre, plus de `getMemberRoles` ici) · 252 → 255 tests |
+| 2026-12-28 | **Correction** : `projectService.getWithMembers` (projet + `role` + `owner` + `members`, pas encore de route) remplace le brouillon `getMember`, qui vérifiait seulement `isMember` → 404 pour le propriétaire (il n'a jamais de ligne dans `project_members`) ; il passe maintenant par `assertProjectAccess` · types `ProjectWithRole` et `MemberWithUser` basés sur `InferAttributes` (`ReturnType<toJSON>` prenait la surcharge qui renvoie `object` : aucune colonne typée) · 255 → 258 tests |
 
 ---
 

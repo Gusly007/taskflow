@@ -1,5 +1,13 @@
-import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+  type NonAttribute,
+} from 'sequelize';
 import { sequelize } from '../config/db';
+import type User from './User';
 
 class Project extends Model<InferAttributes<Project>, InferCreationAttributes<Project>> {
   declare id: CreationOptional<number>;
@@ -8,6 +16,8 @@ class Project extends Model<InferAttributes<Project>, InferCreationAttributes<Pr
   declare ownerId: number;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
+  // Filled only when the query includes the 'owner' association (id, name, email).
+  declare owner?: NonAttribute<User>;
 }
 
 Project.init(

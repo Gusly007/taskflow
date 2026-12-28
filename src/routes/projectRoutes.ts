@@ -58,13 +58,15 @@ router.post('/', validateCreateProject, validate, projectController.create);
  * @swagger
  * /projects:
  *   get:
- *     summary: List the projects you own or are a member of, each with your role
+ *     summary: List the projects you own or are a member of, each with your role, its owner and its members
  *     tags: [Projects]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Projects, newest first. Each has a role field (owner, editor or viewer).
+ *         description: |
+ *           Projects, newest first. Each has a role field (owner, editor or viewer), an owner
+ *           object (id, name, email) and a members array (userId, role, user { id, name, email }).
  *       401:
  *         description: Unauthorized
  */
@@ -82,7 +84,7 @@ router.get('/', projectController.list);
  *       - { in: path, name: id, required: true, schema: { type: integer } }
  *     responses:
  *       200:
- *         description: The project, with your role
+ *         description: The project, with your role and its owner (id, name, email)
  *       404:
  *         description: Project not found, or you are not in it
  */
@@ -149,7 +151,7 @@ router.delete('/:id', validateProjectId, validate, projectController.remove);
  *       - { in: path, name: id, required: true, schema: { type: integer } }
  *     responses:
  *       200:
- *         description: Members (userId, role)
+ *         description: Members (userId, role, user { id, name, email })
  *       404:
  *         description: Project not found, or you are not in it
  */
