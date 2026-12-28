@@ -327,11 +327,11 @@ A task the caller cannot see answers **404**, not 403, so nobody can tell whethe
 | Method | Route | Access | Description |
 |---|---|---|---|
 | POST | `/api/projects` | auth | Create a project (`name`, optional `description`); the caller becomes its owner |
-| GET | `/api/projects` | auth | Projects the caller owns or is a member of, each with the caller's `role` |
-| GET | `/api/projects/:id` | any member | Project details + caller's `role` |
+| GET | `/api/projects` | auth | Projects the caller owns or is a member of, each with the caller's `role`, its `owner` (`id`, `name`, `email`) and its `members` (each with its `user`) |
+| GET | `/api/projects/:id` | any member | Project details + caller's `role` + `owner` (`id`, `name`, `email`) |
 | PUT | `/api/projects/:id` | owner only | Rename / describe |
 | DELETE | `/api/projects/:id` | owner only | Delete the project; its tasks are kept as personal tasks (`projectId` set to null) |
-| GET | `/api/projects/:id/members` | any member | List members |
+| GET | `/api/projects/:id/members` | any member | List members, each with its `user` (`id`, `name`, `email`) |
 | POST | `/api/projects/:id/members` | owner only | Add a member (`userId`, `role` viewer/editor, default viewer) |
 | PATCH | `/api/projects/:id/members/:userId` | owner only | Change a member's role |
 | DELETE | `/api/projects/:id/members/:userId` | owner, or the member themself | Remove a member / leave the project |

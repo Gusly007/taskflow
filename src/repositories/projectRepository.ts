@@ -1,6 +1,13 @@
 import { Op, type CreationAttributes } from 'sequelize';
-import { Project, ProjectMember } from '../models';
+import { Project, ProjectMember, User } from '../models';
 import type { ProjectMemberRole } from '../models/ProjectMember';
+
+// The only user columns a project response may carry: never the password hash.
+const PUBLIC_USER_ATTRIBUTES = ['id', 'name', 'email'];
+
+// LEFT JOIN users, on the project owner or on a membership's user.
+const withOwner = { model: User, as: 'owner', attributes: PUBLIC_USER_ATTRIBUTES, required: false };
+const withUser = { model: User, as: 'user', attributes: PUBLIC_USER_ATTRIBUTES, required: false };
 
 // ---------- projects ----------
 
@@ -12,6 +19,11 @@ export const create = async (data: CreationAttributes<Project>): Promise<Project
 
 export const findById = async (id: number): Promise<Project | null> => Project.findByPk(id);
 
+// Same as findById plus the owner (LEFT JOIN users). Only for reads that show the owner:
+// access checks keep using findById, without the join.
+export const findByIdWithOwner = async (id: number): Promise<Project | null> =>
+  Project.findByPk(id, { include: [withOwner] });
+
 // Ids of every project the user owns or is a member of.
 export const findAccessibleIds = async (userId: number): Promise<number[]> => {
   const [owned, memberships] = await Promise.all([
@@ -21,11 +33,16 @@ export const findAccessibleIds = async (userId: number): Promise<number[]> => {
   return [...new Set([...owned.map((p) => p.id), ...memberships.map((m) => m.projectId)])];
 };
 
-// Projects the user owns or is a member of, newest first.
+// Projects the user owns or is a member of, newest first, each with its owner.
+// belongsTo join: one row per project, so a future limit/offset stays simple.
 export const findAllAccessible = async (userId: number): Promise<Project[]> => {
   const ids = await findAccessibleIds(userId);
   if (!ids.length) return [];
-  return Project.findAll({ where: { id: { [Op.in]: ids } }, order: [['createdAt', 'DESC'], ['id', 'DESC']] });
+  return Project.findAll({
+    where: { id: { [Op.in]: ids } },
+    include: [withOwner],
+    order: [['createdAt', 'DESC'], ['id', 'DESC']],
+  });
 };
 
 export const update = async (id: number, data: Partial<CreationAttributes<Project>>): Promise<Project | null> => {
@@ -68,8 +85,19 @@ export const getMemberRoles = async (
   return new Map(members.map((m) => [m.projectId, m.role]));
 };
 
+// Members with their user (LEFT JOIN users).
 export const getMembers = async (projectId: number): Promise<ProjectMember[]> =>
-  ProjectMember.findAll({ where: { projectId }, order: [['id', 'ASC']] });
+  ProjectMember.findAll({ where: { projectId }, include: [withUser], order: [['id', 'ASC']] });
+
+// Members of several projects, with their user, in one query (no query per project).
+export const getMembersOfProjects = async (projectIds: number[]): Promise<ProjectMember[]> => {
+  if (!projectIds.length) return [];
+  return ProjectMember.findAll({
+    where: { projectId: { [Op.in]: projectIds } },
+    include: [withUser],
+    order: [['id', 'ASC']],
+  });
+};
 
 export const isMember = async (projectId: number, userId: number): Promise<boolean> =>
   (await findMember(projectId, userId)) !== null;

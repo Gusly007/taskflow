@@ -14,7 +14,19 @@ export type UpdateProjectInput = Partial<CreateProjectInput>;
 
 // A project as the API sends it: its columns plus the role of the current user in it,
 // so the front knows what to show (edit buttons, member management...).
-export type ProjectWithRole = ReturnType<Project['toJSON']> & { role: ProjectRole };
+// owner is only there when the project was loaded with it (list, getById).
+export interface UserSummary {
+  id: number;
+  name: string;
+  email: string;
+}
+export type ProjectWithRole = ReturnType<Project['toJSON']> & { role: ProjectRole; owner?: UserSummary };
+
+// A membership row with its user, as the members list and the projects list send it.
+export type MemberWithUser = ReturnType<ProjectMember['toJSON']> & { user?: UserSummary };
+
+// An item of the projects list: the project, my role, its owner and its members (the cards' avatars).
+export type ProjectListItem = ProjectWithRole & { members: MemberWithUser[] };
 
 const withRole = (project: Project, role: ProjectRole): ProjectWithRole => ({ ...project.toJSON(), role });
 
@@ -33,19 +45,36 @@ export const create = async (ownerId: number, data: CreateProjectInput): Promise
   return withRole(project, 'owner');
 };
 
-// Projects the user owns or is a member of, each with the user's role.
-export const list = async (userId: number): Promise<ProjectWithRole[]> => {
+// Projects the user owns or is a member of, each with the user's role, its owner and its members.
+// Fixed number of queries whatever the number of projects: the projects (with their owner),
+// then the members of all of them at once, grouped here by project.
+export const list = async (userId: number): Promise<ProjectListItem[]> => {
   const projects = await projectRepository.findAllAccessible(userId);
-  const memberRoles = await projectRepository.getMemberRoles(
-    projects.filter((p) => p.ownerId !== userId).map((p) => p.id),
-    userId,
-  );
-  return projects.map((p) => withRole(p, p.ownerId === userId ? 'owner' : (memberRoles.get(p.id) ?? 'viewer')));
+  const members = await projectRepository.getMembersOfProjects(projects.map((p) => p.id));
+
+  const membersByProject = new Map<number, ProjectMember[]>();
+  for (const member of members) {
+    const group = membersByProject.get(member.projectId) ?? [];
+    group.push(member);
+    membersByProject.set(member.projectId, group);
+  }
+
+  return projects.map((p) => {
+    const projectMembers = membersByProject.get(p.id) ?? [];
+    // My own membership row gives my role, so no separate role query is needed.
+    const myRole = projectMembers.find((m) => m.userId === userId)?.role ?? 'viewer';
+    return {
+      ...withRole(p, p.ownerId === userId ? 'owner' : myRole),
+      members: projectMembers.map((m) => m.toJSON()),
+    };
+  });
 };
 
+// The project with its owner's name and email (the owner is not in the members list).
 export const getById = async (projectId: Id, userId: number): Promise<ProjectWithRole> => {
   const { project, role } = await assertProjectAccess(projectId, userId, 'viewer');
-  return withRole(project, role);
+  const withOwner = await projectRepository.findByIdWithOwner(project.id);
+  return withRole(withOwner ?? project, role);
 };
 
 export const update = async (
@@ -123,3 +152,20 @@ export const removeMember = async (projectId: Id, requesterId: number, targetUse
   const member = await projectRepository.removeMember(project.id, targetUserId);
   if (!member) throw new ApiError(404, 'Member not found');
 };
+
+
+
+
+export const getMember = async (projectId: number, userId: number): Promise<{ project: Project| null; members: ProjectMember[] }> => {
+  const isMember = await projectRepository.isMember(projectId, userId);
+  if (!isMember) {
+    throw new ApiError(404, 'Project not found or access denied');
+  }
+  const project = await projectRepository.findById(projectId); 
+  const members = await projectRepository.getMembers(projectId);
+  const reponse = { project,
+    members
+  };
+  return reponse;
+  }
+

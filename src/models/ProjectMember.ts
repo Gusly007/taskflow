@@ -1,5 +1,13 @@
-import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+  type NonAttribute,
+} from 'sequelize';
 import { sequelize } from '../config/db';
+import type User from './User';
 
 // The project owner is Project.ownerId, never a row here.
 export const PROJECT_MEMBER_ROLES = ['viewer', 'editor'] as const;
@@ -12,6 +20,8 @@ class ProjectMember extends Model<InferAttributes<ProjectMember>, InferCreationA
   declare role: CreationOptional<ProjectMemberRole>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
+  // Filled only when the query includes the 'user' association (id, name, email).
+  declare user?: NonAttribute<User>;
 }
 
 ProjectMember.init(
