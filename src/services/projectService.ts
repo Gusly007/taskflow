@@ -1,3 +1,4 @@
+import type { InferAttributes } from 'sequelize';
 import * as projectRepository from '../repositories/projectRepository';
 import * as userRepository from '../repositories/userRepository';
 import { assertProjectAccess, type Id, type ProjectRole } from '../policies/projectPolicy';
@@ -20,15 +21,23 @@ export interface UserSummary {
   name: string;
   email: string;
 }
-export type ProjectWithRole = ReturnType<Project['toJSON']> & { role: ProjectRole; owner?: UserSummary };
+// InferAttributes, not ReturnType<Project['toJSON']>: TypeScript picks toJSON's last overload,
+// which returns object, so that type had no column at all.
+export type ProjectWithRole = InferAttributes<Project> & { role: ProjectRole; owner?: UserSummary };
 
 // A membership row with its user, as the members list and the projects list send it.
-export type MemberWithUser = ReturnType<ProjectMember['toJSON']> & { user?: UserSummary };
+export type MemberWithUser = InferAttributes<ProjectMember> & { user?: UserSummary };
 
-// An item of the projects list: the project, my role, its owner and its members (the cards' avatars).
-export type ProjectListItem = ProjectWithRole & { members: MemberWithUser[] };
+// The project, my role, its owner and its members: an item of the projects list (the cards' avatars)
+// and the result of getWithMembers.
+export type ProjectWithMembers = ProjectWithRole & { members: MemberWithUser[] };
 
-const withRole = (project: Project, role: ProjectRole): ProjectWithRole => ({ ...project.toJSON(), role });
+// Plain objects (included associations kept: owner, user), typed with their columns.
+const withRole = (project: Project, role: ProjectRole): ProjectWithRole => ({
+  ...project.toJSON<InferAttributes<Project>>(),
+  role,
+});
+const toMemberJson = (member: ProjectMember): MemberWithUser => member.toJSON<InferAttributes<ProjectMember>>();
 
 // Only these fields can come from the client (never ownerId or id).
 const pickWritable = (data: UpdateProjectInput): UpdateProjectInput => {
@@ -48,7 +57,7 @@ export const create = async (ownerId: number, data: CreateProjectInput): Promise
 // Projects the user owns or is a member of, each with the user's role, its owner and its members.
 // Fixed number of queries whatever the number of projects: the projects (with their owner),
 // then the members of all of them at once, grouped here by project.
-export const list = async (userId: number): Promise<ProjectListItem[]> => {
+export const list = async (userId: number): Promise<ProjectWithMembers[]> => {
   const projects = await projectRepository.findAllAccessible(userId);
   const members = await projectRepository.getMembersOfProjects(projects.map((p) => p.id));
 
@@ -65,7 +74,7 @@ export const list = async (userId: number): Promise<ProjectListItem[]> => {
     const myRole = projectMembers.find((m) => m.userId === userId)?.role ?? 'viewer';
     return {
       ...withRole(p, p.ownerId === userId ? 'owner' : myRole),
-      members: projectMembers.map((m) => m.toJSON()),
+      members: projectMembers.map(toMemberJson),
     };
   });
 };
@@ -75,6 +84,18 @@ export const getById = async (projectId: Id, userId: number): Promise<ProjectWit
   const { project, role } = await assertProjectAccess(projectId, userId, 'viewer');
   const withOwner = await projectRepository.findByIdWithOwner(project.id);
   return withRole(withOwner ?? project, role);
+};
+
+// getById plus the members, in one call (not wired to a route yet).
+// Access goes through assertProjectAccess like everything else: the owner is never a
+// project_members row, so checking membership alone would shut the owner out (404).
+export const getWithMembers = async (projectId: Id, userId: number): Promise<ProjectWithMembers> => {
+  const { project, role } = await assertProjectAccess(projectId, userId, 'viewer');
+  const [withOwner, members] = await Promise.all([
+    projectRepository.findByIdWithOwner(project.id),
+    projectRepository.getMembers(project.id),
+  ]);
+  return { ...withRole(withOwner ?? project, role), members: members.map(toMemberJson) };
 };
 
 export const update = async (
@@ -152,20 +173,4 @@ export const removeMember = async (projectId: Id, requesterId: number, targetUse
   const member = await projectRepository.removeMember(project.id, targetUserId);
   if (!member) throw new ApiError(404, 'Member not found');
 };
-
-
-
-
-export const getMember = async (projectId: number, userId: number): Promise<{ project: Project| null; members: ProjectMember[] }> => {
-  const isMember = await projectRepository.isMember(projectId, userId);
-  if (!isMember) {
-    throw new ApiError(404, 'Project not found or access denied');
-  }
-  const project = await projectRepository.findById(projectId); 
-  const members = await projectRepository.getMembers(projectId);
-  const reponse = { project,
-    members
-  };
-  return reponse;
-  }
 

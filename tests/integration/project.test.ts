@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../../src/app';
 import { sequelize } from '../../src/config/db';
 import { migrator } from '../../src/db/migrator';
+import * as projectService from '../../src/services/projectService';
 import { createUser, createTask, type TaskJson, type TestUser } from '../helpers';
 
 interface ProjectJson {
@@ -154,6 +155,36 @@ describe('Projects API', () => {
       const res = await request(app).get('/api/projects/abc').set(auth(owner));
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  // Not wired to a route yet: called on the service, against the real database.
+  describe('projectService.getWithMembers', () => {
+    it('lets the owner in (the owner is never a project_members row)', async () => {
+      const result = await projectService.getWithMembers(project.id, owner.userId);
+
+      expect(result.role).toBe('owner');
+      expect(result.owner).toEqual({ id: owner.userId, name: 'Test User', email: 'owner@test.com' });
+      expect(result.members.map((m) => [m.userId, m.role])).toEqual([
+        [editor.userId, 'editor'],
+        [viewer.userId, 'viewer'],
+      ]);
+      expect(result.members[0].user).toEqual({ id: editor.userId, name: 'Test User', email: 'editor@test.com' });
+    });
+
+    it('gives a member their own role, with the URL id as a string', async () => {
+      const result = await projectService.getWithMembers(String(project.id), viewer.userId);
+
+      expect(result.role).toBe('viewer');
+      expect(result.members).toHaveLength(2);
+    });
+
+    it('returns 404 to an outsider, like a missing project', async () => {
+      await expect(projectService.getWithMembers(project.id, outsider.userId)).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Project not found',
+      });
+      await expect(projectService.getWithMembers(999999, owner.userId)).rejects.toMatchObject({ statusCode: 404 });
     });
   });
 
